@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Audit — Ranked · Elite · Apex</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #080808;
+  --dark: #111111;
+  --darker: #0d0d0d;
+  --red: #e8341a;
+  --red-dark: #a02010;
+  --yellow: #f5c518;
+  --white: #f0f0f0;
+  --grey: #888;
+  --light-grey: #aaa;
+  --border: #2a2a2a;
+  --green: #2ecc71;
+  --orange: #e67e22;
+}
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.6;
+}
+
+.page { max-width: 860px; margin: 0 auto; }
+
+/* ── SECTION UTILITIES ── */
+.section { padding: 0 0 0; }
+.thick-border { border: 3px solid var(--white); }
+.red-border { border: 3px solid var(--red); }
+.yellow-border { border: 3px solid var(--yellow); }
+
+/* ── SCANLINES ── */
+.scanlines {
+  position: relative;
+  overflow: hidden;
+}
+.scanlines::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ─────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────── */
+.hero {
+  background: var(--black);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-top-bar {
+  background: var(--red);
+  padding: 8px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hero-top-bar span {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: #fff;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hero-inner {
+  padding: 36px 40px 32px;
+  position: relative;
+}
+
+.hero-kicker {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--yellow);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-kicker::before {
+  content: '▶';
+  color: var(--red);
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  line-height: 0.95;
+  color: var(--white);
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.hero-title span { color: var(--red); }
+
+.hero-subtitle {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--yellow);
+  letter-spacing: 0.05em;
+  margin-bottom: 20px;
+}
+
+.hero-desc {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  color: #ccc;
+  line-height: 1.65;
+  max-width: 560px;
+  margin-bottom: 24px;
+  border-left: 3px solid var(--red);
+  padding-left: 16px;
+}
+
+.hero-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hero-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border: 1px solid var(--grey);
+  color: var(--grey);
+  text-transform: uppercase;
+}
+.hero-tag.active {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  background: rgba(245,197,24,0.08);
+}
+
+.hero-badge {
+  position: absolute;
+  top: 36px;
+  right: 40px;
+  width: 100px;
+  height: 100px;
+  border: 3px solid var(--yellow);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--black);
+  transform: rotate(12deg);
+}
+.hero-badge-top {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  color: var(--yellow);
+  letter-spacing: 0.1em;
+}
+.hero-badge-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--white);
+  line-height: 1;
+}
+.hero-badge-bot {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--yellow);
+  letter-spacing: 0.08em;
+}
+
+/* ─────────────────────────────────────────────
+   PROBLEM SECTION
+───────────────────────────────────────────── */
+.problem-bar {
+  background: var(--red);
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-left: 4px solid var(--white);
+  border-right: 4px solid var(--white);
+}
+.problem-bar-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.problem-bar-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+
+.problem-section {
+  background: var(--darker);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 32px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.problem-block {}
+.problem-block-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--red);
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.problem-block-title::before {
+  content: '✕';
+  color: var(--red);
+  font-size: 16px;
+}
+.problem-block p {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  color: #aaa;
+  line-height: 1.65;
+}
+
+.solution-block {
+  background: rgba(245,197,24,0.05);
+  border: 2px solid var(--yellow);
+  padding: 20px;
+}
+.solution-block-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--yellow);
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.solution-block-title::before {
+  content: '►';
+  color: var(--yellow);
+}
+.solution-block p {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.65;
+}
+
+/* ─────────────────────────────────────────────
+   SECTION HEADERS
+───────────────────────────────────────────── */
+.sec-header {
+  background: var(--dark);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sec-header-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  color: rgba(255,255,255,0.1);
+  line-height: 1;
+  min-width: 48px;
+}
+.sec-header-content {}
+.sec-header-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.sec-header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+
+/* ─────────────────────────────────────────────
+   TOOLS / ARSENAL
+───────────────────────────────────────────── */
+.tools-section {
+  background: var(--black);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.tool-card {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--red);
+  padding: 14px;
+  position: relative;
+}
+.tool-card-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tool-item {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  color: #999;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+.tool-item::before {
+  content: '›';
+  color: var(--yellow);
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+/* ─────────────────────────────────────────────
+   PILLARS
+───────────────────────────────────────────── */
+.pillars-section {
+  background: var(--darker);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.pillar-card {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.pillar-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+}
+.pillar-card.p1::before { background: #4a9eff; }
+.pillar-card.p2::before { background: #a78bfa; }
+.pillar-card.p3::before { background: #34d399; }
+.pillar-card.p4::before { background: #fbbf24; }
+.pillar-card.p5::before { background: var(--red); }
+.pillar-card.p6::before { background: #94a3b8; }
+
+.pillar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.pillar-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: #555;
+}
+.pillar-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--white);
+  letter-spacing: 0.03em;
+  flex: 1;
+}
+.pillar-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tag-blue { background: rgba(74,158,255,0.15); color: #4a9eff; border: 1px solid #4a9eff; }
+.tag-purple { background: rgba(167,139,250,0.15); color: #a78bfa; border: 1px solid #a78bfa; }
+.tag-green { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid #34d399; }
+.tag-amber { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid #fbbf24; }
+.tag-red { background: rgba(232,52,26,0.15); color: var(--red); border: 1px solid var(--red); }
+.tag-grey { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid #94a3b8; }
+
+.pillar-desc {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 10px;
+  padding-left: 14px;
+  line-height: 1.5;
+}
+
+.pillar-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 14px;
+}
+.pillar-check {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  color: #bbb;
+  display: flex;
+  gap: 7px;
+  line-height: 1.45;
+  align-items: flex-start;
+}
+.pillar-check::before {
+  content: '✓';
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ─────────────────────────────────────────────
+   FIX TRACKER
+───────────────────────────────────────────── */
+.tracker-section {
+  background: var(--black);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.tracker-mock {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.tracker-mock-header {
+  background: #0d0d0d;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.tracker-mock-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tracker-mock-title::before { content: '■ ■ ■'; color: var(--red); font-size: 8px; letter-spacing: 3px; }
+.tracker-score {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+}
+.tracker-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  border-bottom: 1px solid #1a1a1a;
+}
+.tracker-row:last-child { border-bottom: none; }
+.tracker-row.thead { background: #0a0a0a; }
+.tr-cell {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  padding: 8px 12px;
+  color: #888;
+  border-right: 1px solid #1a1a1a;
+}
+.tr-cell:last-child { border-right: none; }
+.thead .tr-cell {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.tr-cell.issue { color: #ddd; }
+.sev-c { font-size: 9px; font-weight: 700; padding: 2px 7px; background: rgba(232,52,26,0.2); color: var(--red); border: 1px solid var(--red); font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+.sev-m { font-size: 9px; font-weight: 700; padding: 2px 7px; background: rgba(245,197,24,0.15); color: var(--yellow); border: 1px solid var(--yellow); font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+.sev-l { font-size: 9px; font-weight: 700; padding: 2px 7px; background: rgba(46,204,113,0.12); color: var(--green); border: 1px solid var(--green); font-family: 'Share Tech Mono', monospace; letter-spacing: 0.06em; }
+.st-done { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--green); }
+.st-ip { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--yellow); }
+.st-todo { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #555; }
+.imp-h { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--red); }
+.imp-m { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--yellow); }
+.imp-l { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #555; }
+
+.tracker-desc-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.tracker-stat {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  padding: 14px;
+  text-align: center;
+}
+.tracker-stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--yellow);
+  margin-bottom: 2px;
+}
+.tracker-stat-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  color: #777;
+  line-height: 1.4;
+}
+
+/* ─────────────────────────────────────────────
+   PACKAGES — RANKED / ELITE / APEX
+───────────────────────────────────────────── */
+.packages-section {
+  background: var(--darker);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pkg {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.pkg-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.pkg.ranked .pkg-header { border-top: 4px solid #4a9eff; }
+.pkg.elite .pkg-header { border-top: 4px solid var(--yellow); }
+.pkg.apex .pkg-header { border-top: 4px solid var(--red); }
+
+.pkg-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.ranked .pkg-badge { color: #4a9eff; }
+.elite .pkg-badge { color: var(--yellow); }
+.apex .pkg-badge { color: var(--red); }
+
+.pkg-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.ranked .pkg-name { color: #4a9eff; }
+.elite .pkg-name { color: var(--yellow); }
+.apex .pkg-name { color: var(--red); }
+
+.pkg-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 44px;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.pkg-delivery {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pkg-most-popular {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  background: var(--yellow);
+  color: #000;
+  padding: 3px 7px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.pkg-body { padding: 14px 16px; }
+.pkg-divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+.pkg-feature {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  color: #bbb;
+  display: flex;
+  gap: 7px;
+  margin-bottom: 5px;
+  line-height: 1.4;
+  align-items: flex-start;
+}
+.pf-yes { color: var(--green); flex-shrink: 0; font-weight: 700; }
+.pf-no { color: #444; flex-shrink: 0; }
+.pf-no + span { color: #444; }
+
+.pkg-stats {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.stat-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.stat-bar { height: 3px; background: var(--border); border-radius: 2px; width: 80px; }
+.stat-fill { height: 3px; border-radius: 2px; }
+.ranked .stat-fill { background: #4a9eff; }
+.elite .stat-fill { background: var(--yellow); }
+.apex .stat-fill { background: var(--red); }
+.stat-val { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #777; width: 24px; text-align: right; }
+
+.pkg-inc {
+  margin-top: 12px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  padding: 5px;
+  border: 1px solid;
+  text-transform: uppercase;
+}
+.ranked .pkg-inc { color: #4a9eff; border-color: #4a9eff; background: rgba(74,158,255,0.06); }
+.elite .pkg-inc { color: var(--yellow); border-color: var(--yellow); background: rgba(245,197,24,0.06); }
+.apex .pkg-inc { color: var(--red); border-color: var(--red); background: rgba(232,52,26,0.06); }
+
+/* ─────────────────────────────────────────────
+   HOW IT WORKS — MISSION STEPS
+───────────────────────────────────────────── */
+.mission-section {
+  background: var(--black);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.mission-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  position: relative;
+}
+.mission-steps::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 10%;
+  width: 80%;
+  height: 1px;
+  background: var(--border);
+  z-index: 0;
+}
+.mission-step {
+  text-align: center;
+  padding: 0 6px;
+  position: relative;
+  z-index: 1;
+}
+.ms-num {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--red);
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--red);
+}
+.ms-num.final { border-color: var(--green); color: var(--green); }
+.ms-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.ms-sub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* ─────────────────────────────────────────────
+   SERP SECTION
+───────────────────────────────────────────── */
+.serp-section {
+  background: var(--darker);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.serp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.serp-pair-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.serp-card {
+  padding: 12px 14px;
+  border-radius: 2px;
+  margin-bottom: 6px;
+}
+.serp-card.before {
+  background: #110000;
+  border: 1px solid #3a1515;
+}
+.serp-card.after {
+  background: #001810;
+  border: 1px solid #1a3a25;
+}
+.serp-status {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.serp-status.bad { color: var(--red); }
+.serp-status.good { color: var(--green); }
+.serp-status::before { content: '●'; font-size: 7px; }
+.serp-site { font-size: 11px; color: #666; margin-bottom: 2px; font-family: 'Barlow Condensed', sans-serif; }
+.serp-title { font-size: 15px; text-decoration: underline; margin-bottom: 3px; cursor: default; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.serp-title.bad { color: #cc4444; }
+.serp-title.good { color: #5b9cf6; }
+.serp-desc { font-size: 11px; color: #888; line-height: 1.5; font-family: 'Barlow Condensed', sans-serif; }
+.serp-desc.missing { color: #664444; font-style: italic; }
+.serp-label { display: inline-block; margin-top: 5px; font-family: 'Share Tech Mono', monospace; font-size: 9px; padding: 2px 8px; letter-spacing: 0.08em; }
+.serp-label.bad { background: rgba(232,52,26,0.15); color: var(--red); border: 1px solid var(--red-dark); }
+.serp-label.good { background: rgba(46,204,113,0.1); color: var(--green); border: 1px solid #1a5c35; }
+.paa-box { margin-top: 7px; background: #0a1a0f; border: 1px solid #1a3a25; padding: 8px 10px; }
+.paa-title { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #4a7; margin-bottom: 5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.paa-item { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: #5b9cf6; padding: 2px 0; border-bottom: 1px solid #1a2a1a; }
+.paa-item:last-child { border-bottom: none; }
+
+/* ─────────────────────────────────────────────
+   FAQ
+───────────────────────────────────────────── */
+.faq-section {
+  background: var(--black);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 28px 40px;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.faq-item {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  padding: 12px 14px;
+}
+.faq-q {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 5px;
+  display: flex;
+  gap: 8px;
+}
+.faq-qm {
+  width: 18px;
+  height: 18px;
+  background: var(--red);
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.faq-a {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  color: #888;
+  line-height: 1.6;
+  padding-left: 26px;
+}
+
+/* ─────────────────────────────────────────────
+   CTA
+───────────────────────────────────────────── */
+.cta-section {
+  background: var(--red);
+  border: 4px solid var(--white);
+  border-top: none;
+  padding: 32px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-section::before {
+  content: 'LEVEL UP';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 180px;
+  color: rgba(0,0,0,0.1);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cta-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  position: relative;
+}
+.cta-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  color: #fff;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  position: relative;
+}
+.cta-sub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 20px;
+  position: relative;
+}
+.cta-pills {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.cta-pill {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 5px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.4);
+  color: #fff;
+  text-transform: uppercase;
+}
+
+/* ─────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────── */
+.footer-bar {
+  background: #050505;
+  border: 4px solid var(--white);
+  border-top: 2px solid var(--border);
+  padding: 14px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-bar span {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #555;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.footer-bar .brand { color: var(--red); font-weight: 700; }
+
+/* ─────────────────────────────────────────────
+   DIVIDER STRIP
+───────────────────────────────────────────── */
+.divider-strip {
+  background: repeating-linear-gradient(45deg, var(--yellow), var(--yellow) 8px, var(--black) 8px, var(--black) 16px);
+  height: 8px;
+  border-left: 4px solid var(--white);
+  border-right: 4px solid var(--white);
+}
+.divider-strip.red-strip {
+  background: repeating-linear-gradient(45deg, var(--red), var(--red) 8px, var(--black) 8px, var(--black) 16px);
+}
+
+@media print {
+  body { background: #080808; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body::before { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <div class="hero scanlines">
+    <div class="hero-top-bar">
+      <span>⚠ COMBAT STATUS: YOUR WEBSITE IS LOSING</span>
+      <span>AUDIT SYSTEM v4.0 — RANKED · ELITE · APEX</span>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-kicker">SEO AUDIT SERVICE — FULL BATTLE ANALYSIS</div>
+      <div class="hero-title">YOUR SITE<br><span>IS GETTING</span><br>REKT</div>
+      <div class="hero-subtitle">— On Google's Leaderboard —</div>
+      <p class="hero-desc">
+        Every website competes on Google's ranking leaderboard. Most are stuck at the bottom — not because the business is bad, but because the SEO setup is broken. This audit tells you exactly why you're losing and exactly how to climb.
+      </p>
+      <div class="hero-tags">
+        <span class="hero-tag active">Technical SEO</span>
+        <span class="hero-tag active">On-Page + EEAT</span>
+        <span class="hero-tag active">AEO / Snippets</span>
+        <span class="hero-tag active">LLM / GEO</span>
+        <span class="hero-tag">Backlinks</span>
+        <span class="hero-tag">Competitor Gap</span>
+      </div>
+      <div class="hero-badge">
+        <span class="hero-badge-top">FROM</span>
+        <span class="hero-badge-num">$99</span>
+        <span class="hero-badge-bot">PER AUDIT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROBLEM BAR ── -->
+  <div class="problem-bar">
+    <span class="problem-bar-label">// INTEL REPORT //</span>
+    <span class="problem-bar-title">WHY YOUR COMPETITORS ARE OUTRANKING YOU</span>
+  </div>
+
+  <!-- ── PROBLEM SECTION ── -->
+  <div class="problem-section">
+    <div>
+      <div class="problem-block">
+        <div class="problem-block-title">The Site Is Broken Under The Hood</div>
+        <p>Crawl errors, duplicate navigation, broken redirects, missing schema, wrong H1 tags — Google physically cannot rank what it cannot properly read. These aren't opinions. They're technical failures that can be measured and fixed.</p>
+      </div>
+      <div style="margin-top:20px" class="problem-block">
+        <div class="problem-block-title">Your Authority Signals Are Invisible</div>
+        <p>You have real credentials and real results — but Google's algorithm can't read them. Author attribution goes to "admin", EEAT signals are missing from service pages, and your expertise is locked in prose that no schema backs up.</p>
+      </div>
+    </div>
+    <div class="solution-block">
+      <div class="solution-block-title">The Fix: A Full Battle Analysis</div>
+      <p>This isn't a generic tool export. It's a manually reviewed, cross-verified report using Ahrefs, SEMrush, GSC, and Rank Tracker — four tools, all checked against each other. Every issue is rated by severity, explained in plain English, and given a specific fix with difficulty rating.</p>
+      <br>
+      <p>Included with every order: the <strong style="color:#f5c518">Live Fix Tracker</strong> — a Google Sheet where your SEO health score updates in real time as you resolve issues. You'll always know your score, what's broken, and what to fix next.</p>
+    </div>
+  </div>
+
+  <!-- ── ARSENAL ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">01</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// LOADOUT //</div>
+      <div class="sec-header-title">THE ARSENAL — TOOLS USED</div>
+    </div>
+  </div>
+  <div class="tools-section">
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-card-name">Ahrefs Premium</div>
+        <div class="tool-item">Full site audit crawl</div>
+        <div class="tool-item">Backlink profile analysis</div>
+        <div class="tool-item">Content Gap vs competitors</div>
+        <div class="tool-item">Link Intersect outreach</div>
+        <div class="tool-item">Broken link recovery</div>
+        <div class="tool-item">Organic keyword export</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">SEMrush Premium</div>
+        <div class="tool-item">On-Page SEO Checker</div>
+        <div class="tool-item">SERP Features tracker</div>
+        <div class="tool-item">Backlink Toxicity Audit</div>
+        <div class="tool-item">Competitor traffic data</div>
+        <div class="tool-item">Topic & PAA research</div>
+        <div class="tool-item">Position tracking</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Search Console</div>
+        <div class="tool-item">Real clicks & impressions</div>
+        <div class="tool-item">Index coverage issues</div>
+        <div class="tool-item">Core Web Vitals (real users)</div>
+        <div class="tool-item">Sitemap submitted vs indexed</div>
+        <div class="tool-item">CTR & query-level data</div>
+        <div class="tool-item">Manual action alerts</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-card-name">Rank Tracker</div>
+        <div class="tool-item">Live ranking positions</div>
+        <div class="tool-item">SERP features per keyword</div>
+        <div class="tool-item">Competitor rank movement</div>
+        <div class="tool-item">Ranking volatility signals</div>
+        <div class="tool-item">Local pack tracking</div>
+        <div class="tool-item">Featured snippet monitoring</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider-strip"></div>
+
+  <!-- ── PILLARS ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">02</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// OBJECTIVES //</div>
+      <div class="sec-header-title">6 AUDIT PILLARS — WHAT GETS ANALYZED</div>
+    </div>
+  </div>
+  <div class="pillars-section">
+    <div class="pillars-grid">
+
+      <div class="pillar-card p1">
+        <div class="pillar-top">
+          <span class="pillar-num">01</span>
+          <span class="pillar-name">Technical SEO</span>
+          <span class="pillar-tag tag-blue">Foundation</span>
+        </div>
+        <div class="pillar-desc">Structural health — crawlability, indexation, speed, and mobile setup.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">Crawlability & indexation errors</div>
+          <div class="pillar-check">Broken links & redirect chains</div>
+          <div class="pillar-check">Robots.txt & sitemap health</div>
+          <div class="pillar-check">HTTPS & mobile configuration</div>
+          <div class="pillar-check">Duplicate content & canonicals</div>
+          <div class="pillar-check">Core Web Vitals (Elite/Apex)</div>
+          <div class="pillar-check">JavaScript rendering issues</div>
+          <div class="pillar-check">Orphan pages & internal link depth</div>
+          <div class="pillar-check">Pagination & hreflang setup</div>
+          <div class="pillar-check">Server errors — 4xx / 5xx full audit</div>
+          <div class="pillar-check">URL slug structure & keyword review</div>
+          <div class="pillar-check">Image alt text — missing & non-descriptive flags</div>
+        </div>
+      </div>
+
+      <div class="pillar-card p2">
+        <div class="pillar-top">
+          <span class="pillar-num">02</span>
+          <span class="pillar-name">On-Page SEO + EEAT</span>
+          <span class="pillar-tag tag-purple">Authority</span>
+        </div>
+        <div class="pillar-desc">Expertise, trust, and content quality signals Google evaluates manually.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">Title tags & meta descriptions</div>
+          <div class="pillar-check">Heading structure (H1–H6)</div>
+          <div class="pillar-check">Author bio & credential signals</div>
+          <div class="pillar-check">Trust signals — contact, policy, reviews</div>
+          <div class="pillar-check">Internal linking & anchor diversity</div>
+          <div class="pillar-check">Content depth vs. top competitors</div>
+          <div class="pillar-check">EEAT score per dimension (E/E/A/T)</div>
+          <div class="pillar-check">Thin content & cannibalization check</div>
+          <div class="pillar-check">Keyword placement & LSI coverage</div>
+          <div class="pillar-check">Readability & content freshness audit</div>
+          <div class="pillar-check">First 100 words keyword placement check</div>
+        </div>
+      </div>
+
+      <div class="pillar-card p3">
+        <div class="pillar-top">
+          <span class="pillar-num">03</span>
+          <span class="pillar-name">AEO / Answer Engine</span>
+          <span class="pillar-tag tag-green">Visibility</span>
+        </div>
+        <div class="pillar-desc">Getting featured in snippets, PAA boxes, voice search, and rich results.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">Featured snippet opportunities</div>
+          <div class="pillar-check">People Also Ask coverage gaps</div>
+          <div class="pillar-check">FAQ schema + code fix examples</div>
+          <div class="pillar-check">Question-format content analysis</div>
+          <div class="pillar-check">Voice search alignment</div>
+          <div class="pillar-check">Rich results eligibility check</div>
+          <div class="pillar-check">HowTo & Article schema audit</div>
+          <div class="pillar-check">SERP features gap (SEMrush data)</div>
+          <div class="pillar-check">Snippet rewrite recommendations</div>
+          <div class="pillar-check">Zero-click keyword opportunities</div>
+        </div>
+      </div>
+
+      <div class="pillar-card p4">
+        <div class="pillar-top">
+          <span class="pillar-num">04</span>
+          <span class="pillar-name">LLM / GEO</span>
+          <span class="pillar-tag tag-amber">AI-Ready</span>
+        </div>
+        <div class="pillar-desc">Whether your brand is cited in ChatGPT, Perplexity, and Google AI Overviews.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">ChatGPT & Perplexity citation check</div>
+          <div class="pillar-check">Google AI Overview visibility test</div>
+          <div class="pillar-check">Bing Copilot presence audit</div>
+          <div class="pillar-check">Entity optimization — Wikidata, LinkedIn</div>
+          <div class="pillar-check">Brand definition consistency check</div>
+          <div class="pillar-check">GEO readiness score</div>
+          <div class="pillar-check">Citation-worthy content assessment</div>
+          <div class="pillar-check">Quotable stats & definitions audit</div>
+          <div class="pillar-check">3 recommended AI-citation assets</div>
+          <div class="pillar-check">Google Knowledge Panel status</div>
+        </div>
+      </div>
+
+      <div class="pillar-card p5">
+        <div class="pillar-top">
+          <span class="pillar-num">05</span>
+          <span class="pillar-name">Backlink Profile</span>
+          <span class="pillar-tag tag-red">Elite / Apex</span>
+        </div>
+        <div class="pillar-desc">Full off-page authority audit — link quality, toxic domains, lost links.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">Referring domains & DR distribution</div>
+          <div class="pillar-check">Anchor text profile & over-optimisation risk</div>
+          <div class="pillar-check">Toxic & spammy link detection</div>
+          <div class="pillar-check">Disavow candidates identified</div>
+          <div class="pillar-check">Lost links (last 90 days) — recovery list</div>
+          <div class="pillar-check">Link velocity — natural vs. spike</div>
+          <div class="pillar-check">Link Intersect — competitors' links</div>
+          <div class="pillar-check">Top 10 outreach targets ranked</div>
+          <div class="pillar-check">Topical relevance of linking domains</div>
+          <div class="pillar-check">Internal link equity to money pages</div>
+        </div>
+      </div>
+
+      <div class="pillar-card p6">
+        <div class="pillar-top">
+          <span class="pillar-num">06</span>
+          <span class="pillar-name">Competitor Gap</span>
+          <span class="pillar-tag tag-grey">Elite / Apex</span>
+        </div>
+        <div class="pillar-desc">Where your top 3 competitors outrank you — and exactly how to close the gap.</div>
+        <div class="pillar-checks">
+          <div class="pillar-check">Top 3 organic competitors identified</div>
+          <div class="pillar-check">Keyword gap — top 10 opportunities</div>
+          <div class="pillar-check">Content gap — missing topics & pages</div>
+          <div class="pillar-check">Competitor backlink advantages</div>
+          <div class="pillar-check">SERP feature gaps (SEMrush)</div>
+          <div class="pillar-check">Traffic share analysis per competitor</div>
+          <div class="pillar-check">Top competitor pages by traffic</div>
+          <div class="pillar-check">90-day content + link plan</div>
+          <div class="pillar-check">Quick-win vs. long-term split</div>
+          <div class="pillar-check">Priority score per gap opportunity</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider-strip red-strip"></div>
+
+  <!-- ── FIX TRACKER ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">03</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// BATTLE MAP //</div>
+      <div class="sec-header-title">LIVE SEO FIX TRACKER — IN EVERY ORDER</div>
+    </div>
+  </div>
+  <div class="tracker-section">
+    <p style="font-family:'Barlow Condensed',sans-serif;font-size:14px;color:#888;margin-bottom:16px;border-left:3px solid var(--red);padding-left:14px;line-height:1.65">Every issue from the audit is loaded into a Google Sheet — severity rated, impact scored, one-line fix, and a status column you update as you go. Your SEO health score updates automatically. No more guessing what to fix next.</p>
+    <div class="tracker-mock">
+      <div class="tracker-mock-header">
+        <div class="tracker-mock-title">SEO FIX TRACKER — yourdomain.com</div>
+        <div class="tracker-score">HEALTH: 61 → 89 POTENTIAL</div>
+      </div>
+      <div class="tracker-row thead">
+        <div class="tr-cell">Issue</div>
+        <div class="tr-cell">Severity</div>
+        <div class="tr-cell">Status</div>
+        <div class="tr-cell">Impact</div>
+      </div>
+      <div class="tracker-row">
+        <div class="tr-cell issue">3 pages returning 404 — linked from homepage</div>
+        <div class="tr-cell"><span class="sev-c">CRITICAL</span></div>
+        <div class="tr-cell"><span class="st-done">✓ FIXED</span></div>
+        <div class="tr-cell"><span class="imp-h">HIGH</span></div>
+      </div>
+      <div class="tracker-row">
+        <div class="tr-cell issue">FAQ schema missing on 8 blog posts</div>
+        <div class="tr-cell"><span class="sev-c">CRITICAL</span></div>
+        <div class="tr-cell"><span class="st-ip">IN PROGRESS</span></div>
+        <div class="tr-cell"><span class="imp-h">HIGH</span></div>
+      </div>
+      <div class="tracker-row">
+        <div class="tr-cell issue">Author credentials missing — 12 pages</div>
+        <div class="tr-cell"><span class="sev-m">MODERATE</span></div>
+        <div class="tr-cell"><span class="st-todo">TO DO</span></div>
+        <div class="tr-cell"><span class="imp-m">MID</span></div>
+      </div>
+      <div class="tracker-row">
+        <div class="tr-cell issue">LCP 3.2s on mobile — hero image unoptimized</div>
+        <div class="tr-cell"><span class="sev-m">MODERATE</span></div>
+        <div class="tr-cell"><span class="st-todo">TO DO</span></div>
+        <div class="tr-cell"><span class="imp-m">MID</span></div>
+      </div>
+      <div class="tracker-row">
+        <div class="tr-cell issue">Meta titles missing on 5 category pages</div>
+        <div class="tr-cell"><span class="sev-l">LOW</span></div>
+        <div class="tr-cell"><span class="st-todo">TO DO</span></div>
+        <div class="tr-cell"><span class="imp-l">LOW</span></div>
+      </div>
+    </div>
+    <div class="tracker-desc-row">
+      <div class="tracker-stat">
+        <div class="tracker-stat-num">30 DAYS</div>
+        <div class="tracker-stat-label">Personal follow-up to verify top 5 fixes completed</div>
+      </div>
+      <div class="tracker-stat">
+        <div class="tracker-stat-num">LIVE</div>
+        <div class="tracker-stat-label">Health score updates as you tick issues off</div>
+      </div>
+      <div class="tracker-stat">
+        <div class="tracker-stat-num">PLAIN</div>
+        <div class="tracker-stat-label">Every fix in plain English — zero jargon</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SERP PREVIEWS ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">04</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// RECON DATA //</div>
+      <div class="sec-header-title">HOW YOUR SITE LOOKS IN GOOGLE — BEFORE & AFTER</div>
+    </div>
+  </div>
+  <div class="serp-section">
+    <div class="serp-grid">
+
+      <div>
+        <div class="serp-pair-label">// Homepage //</div>
+        <div class="serp-card before">
+          <div class="serp-status bad">Current — what clients see now</div>
+          <div class="serp-site">yourdomain.com</div>
+          <div class="serp-title bad">Homepage — Untitled | Your Business</div>
+          <div class="serp-desc missing">No meta description set — Google pulls random text. Looks unprofessional. Clients skip it.</div>
+          <span class="serp-label bad">NO META · H1 BROKEN · NO SCHEMA</span>
+        </div>
+        <div class="serp-card after">
+          <div class="serp-status good">After fixes — optimised result</div>
+          <div class="serp-site">yourdomain.com</div>
+          <div class="serp-title good">Primary Keyword London | Service 1 · Service 2 | Your Brand</div>
+          <div class="serp-desc">Expert services in [location]. [Credential]. [X] years · [N]+ clients. Book your consultation today.</div>
+          <span class="serp-label good">KEYWORD · LOCATION · TRUST · CTA</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="serp-pair-label">// Service Page + FAQ Schema //</div>
+        <div class="serp-card before">
+          <div class="serp-status bad">Current — PAA boxes going to competitors</div>
+          <div class="serp-site">yourdomain.com › services › main-service</div>
+          <div class="serp-title bad">Main Service | Your Business</div>
+          <div class="serp-desc missing">FAQ content exists on this page but no schema — Google can't surface it as rich results.</div>
+          <span class="serp-label bad">NO FAQ SCHEMA · NO PAA · MISSING META</span>
+        </div>
+        <div class="serp-card after">
+          <div class="serp-status good">After schema added — PAA boxes active</div>
+          <div class="serp-site">yourdomain.com › services › main-service</div>
+          <div class="serp-title good">Main Service London | From $[price] | Your Business</div>
+          <div class="serp-desc">Professional [service] by [Expert Name]. [Result]. [X]+ clients. Book now.</div>
+          <div class="paa-box">
+            <div class="paa-title">▸ People also ask</div>
+            <div class="paa-item">How long does [service] last? ▾</div>
+            <div class="paa-item">Is [service] painful? ▾</div>
+            <div class="paa-item">How much does [service] cost? ▾</div>
+          </div>
+          <span class="serp-label good">PAA BOXES ACTIVE · MORE CLICKS · MORE REAL ESTATE</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider-strip"></div>
+
+  <!-- ── PACKAGES ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">05</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// SELECT YOUR TIER //</div>
+      <div class="sec-header-title">RANKED · ELITE · APEX — CHOOSE YOUR PACKAGE</div>
+    </div>
+  </div>
+  <div class="packages-section">
+    <div class="packages-grid">
+
+      <!-- RANKED -->
+      <div class="pkg ranked">
+        <div class="pkg-header">
+          <div class="pkg-badge">Entry Tier</div>
+          <div class="pkg-name">RANKED</div>
+          <div class="pkg-price">$99</div>
+          <div class="pkg-delivery">7 day delivery · Up to 10 pages</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Pillars 1–4 covered</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Ahrefs + SEMrush + GSC</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Google Doc + PDF report</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Live Fix Tracker</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Priority fix list (C/M/L)</div>
+          <div class="pkg-divider"></div>
+          <div class="pkg-feature"><span class="pf-no">–</span><span>Backlink profile audit</span></div>
+          <div class="pkg-feature"><span class="pf-no">–</span><span>Competitor gap report</span></div>
+          <div class="pkg-feature"><span class="pf-no">–</span><span>90-day action plan</span></div>
+          <div class="pkg-feature"><span class="pf-no">–</span><span>30-day check-in</span></div>
+          <div class="pkg-stats">
+            <div class="stat-row"><span class="stat-label">Coverage</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:45%"></div></div><span class="stat-val">4/6</span></div></div>
+            <div class="stat-row"><span class="stat-label">Depth</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:40%"></div></div><span class="stat-val">40%</span></div></div>
+            <div class="stat-row"><span class="stat-label">Pages</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:30%"></div></div><span class="stat-val">10</span></div></div>
+          </div>
+          <div class="pkg-inc">Fix Tracker Included</div>
+        </div>
+      </div>
+
+      <!-- ELITE -->
+      <div class="pkg elite">
+        <div class="pkg-header">
+          <div class="pkg-badge">Mid Tier</div>
+          <div class="pkg-most-popular">MOST POPULAR</div>
+          <div class="pkg-name">ELITE</div>
+          <div class="pkg-price">$199</div>
+          <div class="pkg-delivery">10 day delivery · Up to 30 pages</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feature"><span class="pf-yes">✓</span>All 6 pillars + Core Web Vitals</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>All 4 tools — full cross-verify</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Google Doc + PDF report</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Live Fix Tracker</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Backlink profile full audit</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Competitor gap report (top 3)</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>90-day SEO action plan</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>30-day personal check-in</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>1 free revision</div>
+          <div class="pkg-stats">
+            <div class="stat-row"><span class="stat-label">Coverage</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:75%"></div></div><span class="stat-val">6/6</span></div></div>
+            <div class="stat-row"><span class="stat-label">Depth</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:72%"></div></div><span class="stat-val">75%</span></div></div>
+            <div class="stat-row"><span class="stat-label">Pages</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:60%"></div></div><span class="stat-val">30</span></div></div>
+          </div>
+          <div class="pkg-inc">Tracker + Check-In Included</div>
+        </div>
+      </div>
+
+      <!-- APEX -->
+      <div class="pkg apex">
+        <div class="pkg-header">
+          <div class="pkg-badge">Top Tier</div>
+          <div class="pkg-name">APEX</div>
+          <div class="pkg-price">$299</div>
+          <div class="pkg-delivery">14 day delivery · Unlimited pages</div>
+        </div>
+        <div class="pkg-body">
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Everything in Elite</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>All 4 tools — full depth</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>White-label report + tracker</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Executive 1-page summary</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Competitor gap full breakdown</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>90-day action plan</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>30-day check-in + priority</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>1 free revision</div>
+          <div class="pkg-feature"><span class="pf-yes">✓</span>Unlimited pages audited</div>
+          <div class="pkg-stats">
+            <div class="stat-row"><span class="stat-label">Coverage</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:100%"></div></div><span class="stat-val">6/6</span></div></div>
+            <div class="stat-row"><span class="stat-label">Depth</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:100%"></div></div><span class="stat-val">100%</span></div></div>
+            <div class="stat-row"><span class="stat-label">Pages</span><div class="stat-bar-wrap"><div class="stat-bar"><div class="stat-fill" style="width:100%"></div></div><span class="stat-val">∞</span></div></div>
+          </div>
+          <div class="pkg-inc">White-Label Tracker Included</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── MISSION STEPS ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">06</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// THE MISSION //</div>
+      <div class="sec-header-title">HOW IT WORKS — 5 STEPS</div>
+    </div>
+  </div>
+  <div class="mission-section">
+    <div class="mission-steps">
+      <div class="mission-step">
+        <div class="ms-num">01</div>
+        <div class="ms-label">Deploy</div>
+        <div class="ms-sub">PM your URL, niche & top 3 competitors</div>
+      </div>
+      <div class="mission-step">
+        <div class="ms-num">02</div>
+        <div class="ms-label">Recon</div>
+        <div class="ms-sub">Ahrefs, SEMrush, GSC, Rank Tracker pull</div>
+      </div>
+      <div class="mission-step">
+        <div class="ms-num">03</div>
+        <div class="ms-label">Analyze</div>
+        <div class="ms-sub">Cross-verified, prioritized, written clearly</div>
+      </div>
+      <div class="mission-step">
+        <div class="ms-num">04</div>
+        <div class="ms-label">Intel Drop</div>
+        <div class="ms-sub">Doc + PDF + Fix Tracker to your email</div>
+      </div>
+      <div class="mission-step">
+        <div class="ms-num final">05</div>
+        <div class="ms-label">Debrief</div>
+        <div class="ms-sub">30-day follow-up (Elite & Apex)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider-strip red-strip"></div>
+
+  <!-- ── FAQ ── -->
+  <div class="sec-header">
+    <div class="sec-header-num">07</div>
+    <div class="sec-header-content">
+      <div class="sec-header-label">// INTEL //</div>
+      <div class="sec-header-title">FREQUENTLY ASKED QUESTIONS</div>
+    </div>
+  </div>
+  <div class="faq-section">
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>What tools do you actually use?</div>
+        <div class="faq-a">Ahrefs Premium, SEMrush Premium, Google Search Console, and Rank Tracker — all four cross-verified per report. Not one tool, not guesswork.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>Is this just a tool export?</div>
+        <div class="faq-a">No. Tool data is the input — the report is the output. Every issue is manually interpreted, prioritised, and written in plain English with a specific fix.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>What exactly is the Fix Tracker?</div>
+        <div class="faq-a">A Google Sheet with every issue — severity rated, impact scored, one-line fix, status column. Your health score updates as you tick things off.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>Do I need to share any access?</div>
+        <div class="faq-a">Just your URL, niche, and top 3 competitors. GSC read-only access is optional — it adds real traffic data but is not required.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>What does the 30-day check-in include?</div>
+        <div class="faq-a">I review your Fix Tracker, confirm the top 5 critical fixes are done, and flag anything new that needs attention. Elite and Apex only.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>Can Apex reports go to my clients?</div>
+        <div class="faq-a">Yes. Apex tier includes full white-label rights for both the report and Fix Tracker. Add your branding and send directly — no attribution needed.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>How is LLM/GEO visibility checked?</div>
+        <div class="faq-a">I manually test 10+ relevant queries in ChatGPT, Perplexity, and Google AI Overviews and record whether your brand is cited as a source.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span class="faq-qm">Q</span>Can I upgrade after ordering?</div>
+        <div class="faq-a">Yes — pay the difference and the scope expands immediately. Most Ranked buyers upgrade to Elite once they see the report depth.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA ── -->
+  <div class="cta-section scanlines">
+    <div class="cta-label">// READY TO CLIMB THE LEADERBOARD? //</div>
+    <div class="cta-title">REPLY BELOW OR PM WITH YOUR URL + PACKAGE</div>
+    <div class="cta-sub">GSC access optional but recommended · Live Fix Tracker in every order</div>
+    <div class="cta-pills">
+      <span class="cta-pill">Limited slots / week</span>
+      <span class="cta-pill">Revision on Elite & Apex</span>
+      <span class="cta-pill">30-day check-in on Elite & Apex</span>
+      <span class="cta-pill">White-label on Apex</span>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="footer-bar">
+    <span class="brand">SEO AUDIT SERVICE</span>
+    <span>Ranked · Elite · Apex · From $99</span>
+    <span>Live Fix Tracker Included</span>
+  </div>
+
+</div>
+</body>
+</html>
